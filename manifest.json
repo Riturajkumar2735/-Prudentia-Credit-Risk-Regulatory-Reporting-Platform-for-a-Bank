@@ -1,0 +1,216 @@
+{
+  "project": "Prudentia (educational prototype; public Lending Club data; not an official regulatory report)",
+  "exported_at_utc": "2026-11-28T21:33:32+00:00",
+  "batch": {
+    "run_id": 1,
+    "source_file": "accepted_2007_to_2018Q4.csv",
+    "source_sha256": "3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a",
+    "scope": "full-file:no-filter",
+    "dq_status": "PASSED",
+    "batch_finished_at": "2026-11-28T21:08:41.436593+00:00",
+    "snapshot_as_of_date": "unknown (not published with source file)"
+  },
+  "filters_applied": "none - full published batch (all origination years, grades, terms, purposes, statuses)",
+  "rule_versions": {
+    "status_mapping": "SM-1",
+    "provision_rates": "PR-1",
+    "esg_sector_mapping": "CM-1",
+    "esg_climate_factors": "EF-1",
+    "esg_high_emission_threshold": "HT-1"
+  },
+  "fact_grain": "one row per origination_year x product_group_key x purpose x source_status (published batch)",
+  "supported_filters": [
+    "origination_year",
+    "grade",
+    "term_months",
+    "purpose (and ESG attributes)",
+    "source_status (and risk bucket / NPL / PAR / overdue flags)"
+  ],
+  "unsupported": [
+    "single loans",
+    "sub-grade",
+    "borrower or geographic attributes",
+    "time series of snapshots"
+  ],
+  "units": {
+    "money": "USD (as in source; nominal, not inflation-adjusted)",
+    "pct": "percent (0-100), computed as sum(numerator)/sum(denominator)*100",
+    "counts": "number of loans",
+    "factor_value": "kg CO2e per 2022 USD purchaser price (EPA v1.3); not per USD of loan",
+    "financed_emissions_tco2e": "t CO2e; empty = Unavailable (incompatible factor units), never zero"
+  },
+  "privacy": "Aggregates only; no loan IDs, borrower attributes or free text. Review data licence before redistribution.",
+  "files": [
+    {
+      "file": "report_fact.csv",
+      "source_view": "reporting.mv_report_fact",
+      "grain": "one row per origination_year x product_group_key x purpose x source_status (published batch)",
+      "columns": [
+        "run_id",
+        "origination_year",
+        "product_group_key",
+        "purpose",
+        "source_status",
+        "loan_count",
+        "originated_amount",
+        "outstanding_principal_all",
+        "active_loan_count",
+        "eligible_exposure",
+        "npl_proxy_exposure",
+        "par_proxy_exposure",
+        "provision_amount",
+        "npl_proxy_provision",
+        "provision_unavailable_count",
+        "unresolved_status_count",
+        "overdue_loan_count",
+        "overdue_outstanding",
+        "resolved_loan_count",
+        "charged_off_count",
+        "esg_mapped_exposure",
+        "esg_not_applicable_exposure",
+        "esg_unmapped_exposure",
+        "esg_unresolved_purpose_exposure",
+        "esg_factor_covered_exposure",
+        "esg_missing_factor_exposure",
+        "esg_high_emission_exposure",
+        "financed_emissions_tco2e"
+      ],
+      "row_count": 5594,
+      "sha256": "256a292eecae2747e794d491412efd765f22f06aa548992a4fc9e3a548dbb2c9"
+    },
+    {
+      "file": "dim_cohort.csv",
+      "source_view": "reporting.v_dim_cohort",
+      "grain": "one row per origination year",
+      "columns": [
+        "origination_year",
+        "origination_year_label",
+        "note"
+      ],
+      "row_count": 12,
+      "sha256": "c7a093260bde90b9b43f83483a91edc0de47b5b000bd1d52f619ecbaac13a6b5"
+    },
+    {
+      "file": "dim_product.csv",
+      "source_view": "reporting.v_dim_product",
+      "grain": "one row per grade x term",
+      "columns": [
+        "product_group_key",
+        "grade",
+        "term_months",
+        "term_label"
+      ],
+      "row_count": 14,
+      "sha256": "4b7435a88bda488539541b6b7bc9ed2536c27fdd615e5dead6ccdbdd131b0aba"
+    },
+    {
+      "file": "dim_status.csv",
+      "source_view": "reporting.v_dim_status",
+      "grain": "one row per observed source loan status",
+      "columns": [
+        "source_status",
+        "risk_bucket",
+        "npl_proxy_flag",
+        "par_flag",
+        "active_exposure_flag",
+        "overdue_band_flag",
+        "mapping_version",
+        "rate_version",
+        "provision_rate",
+        "band_sort"
+      ],
+      "row_count": 9,
+      "sha256": "8677cc9624544ecdb808c700c9cadf8c5fdb632bf7e092d05bdf2b80bf9acf23"
+    },
+    {
+      "file": "dim_purpose.csv",
+      "source_view": "reporting.v_dim_purpose",
+      "grain": "one row per observed loan purpose",
+      "columns": [
+        "purpose",
+        "esg_mapping_status",
+        "sector_proxy",
+        "naics_code",
+        "mapping_version",
+        "factor_version",
+        "factor_value",
+        "factor_unit",
+        "denominator_basis",
+        "factor_status",
+        "threshold_version",
+        "high_emission"
+      ],
+      "row_count": 14,
+      "sha256": "6f643741990d63f4a85b8079ea6a69341dc68036394ab610f599b7999f0adef2"
+    },
+    {
+      "file": "control_totals.csv",
+      "source_view": "reporting.v_control_totals",
+      "grain": "one row: SQL control totals from live Part 3/4 metric views",
+      "columns": [
+        "run_id",
+        "source_file",
+        "source_sha256",
+        "batch_scope",
+        "dq_status",
+        "status_mapping_version",
+        "provision_rate_version",
+        "esg_mapping_version",
+        "esg_factor_version",
+        "esg_threshold_version",
+        "loan_count",
+        "total_originated_amount",
+        "eligible_classified_exposure",
+        "npl_proxy_exposure",
+        "par_proxy_exposure",
+        "total_illustrative_provision",
+        "npl_proxy_provision",
+        "unresolved_loan_count",
+        "provision_unavailable_count",
+        "npl_ratio_proxy_pct",
+        "par_proxy_pct",
+        "provision_coverage_proxy_pct",
+        "esg_mapped_exposure",
+        "esg_factor_covered_exposure",
+        "esg_high_emission_exposure",
+        "esg_mapped_coverage_pct",
+        "esg_factor_coverage_pct",
+        "esg_high_emission_share_pct",
+        "financed_emissions_tco2e",
+        "financed_emissions_status"
+      ],
+      "row_count": 1,
+      "sha256": "8dc3c4038485f52250d44e3ea1096f3f49dfca04a3a3c474402bb0d1eedb1b1d"
+    },
+    {
+      "file": "data_quality.csv",
+      "source_view": "reporting.v_data_quality",
+      "grain": "one row per DQ check of the active batch",
+      "columns": [
+        "run_id",
+        "check_id",
+        "description",
+        "mandatory",
+        "expected",
+        "actual",
+        "result"
+      ],
+      "row_count": 17,
+      "sha256": "1feb82b7ca9f4750a6c1978757d6c06971d9e19c4880b484b4b14c75fbcf61c1"
+    },
+    {
+      "file": "metric_definitions.csv",
+      "source_view": "reporting.v_metric_definitions",
+      "grain": "one row per reported metric",
+      "columns": [
+        "metric",
+        "numerator",
+        "denominator",
+        "unit",
+        "limitation"
+      ],
+      "row_count": 11,
+      "sha256": "31adb3d4827799ab630269ccd23f35752000ce60bbe933508979fb23277134eb"
+    }
+  ]
+}

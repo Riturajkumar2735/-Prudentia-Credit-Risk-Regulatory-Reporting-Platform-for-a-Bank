@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pythonlibs/
+.venv/
+*.egg-info/
+
+# Secrets — never commit (use Replit Secrets)
+.env
+.env.*
+!.env.example
+
+# Private data and generated outputs (review before any redistribution)
+data/raw/
+data/exports/
+*.parquet
+logs/
+models/
+
+# Power BI files may embed data; keep private unless licence review allows
+*.pbix
+
+# Tooling caches
+.cache/
+.upm/
+
+# Public reference downloads (re-fetch per docs/esg_methodology.md)
+data/reference/
